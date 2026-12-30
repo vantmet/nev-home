@@ -56,6 +56,9 @@ Run `nevctl secret set` for each required secret. If you omit the value argument
 ./nevctl secret set graf_admin
 ./nevctl secret set influxdb_token
 
+# Radarr API key
+openssl rand -hex 32 | ./nevctl secret set radarr_api_key
+
 # Home Assistant bearer tokens (for Alloy and Prometheus)
 ./nevctl secret set alloy_ha_bearer
 ./nevctl secret set prometheus_ha_bearer
@@ -113,6 +116,18 @@ To execute any other OpenTofu command with hydrated secrets:
 
 ---
 
+## Radarr Configuration
+
+Radarr runs in the [`modules/arr`](modules/arr) module and shares the `media_network` Docker network with Jellyfin. It mounts `/mnt/storage/data` at `/data`, with `/data/media/movies` as its movie root folder. The shared mount keeps downloads and movie files on one filesystem for hardlink imports.
+
+The `radarr_api_key` keyring secret is used both by the Radarr provider and by the container's initial configuration. `nevctl` renders it to the ignored `radarr/api_key.txt` file with mode `0600`; the file is mounted read-only into Radarr.
+
+On `./nevctl apply`, `nevctl` first applies the configured Radarr container target and waits for its health check, then runs the requested apply. Templates are rendered once and kept available through both stages. This lets a normal apply create Radarr before its API-backed settings are managed. An initial `./nevctl plan` still requires Radarr to be running.
+
+The normal apply adopts Radarr's built-in `Ultra-HD` quality profile and current media-management settings, enables hardlink imports, and registers `/data/media/movies`. Import the existing movie library through Radarr; individual movie records are intentionally not managed in Tofu.
+
+---
+
 ## How It Works: Templating & Lifecycle
 
 Template mappings and behavior are configured in [`nevctl.yaml`](nevctl.yaml):
@@ -120,6 +135,8 @@ Template mappings and behavior are configured in [`nevctl.yaml`](nevctl.yaml):
 ```yaml
 service: nev-home
 tofu_binary: tofu
+apply_bootstrap_targets:
+  - module.arr.docker_container.radarr
 
 templates:
   - source: terraform.tfvars.tmpl
@@ -130,8 +147,8 @@ templates:
     dest: telegraf/telegraf.conf
     ephemeral: false
 
-  - source: alloy/HA_Bearer.txt.tmpl
-    dest: alloy/HA_Bearer.txt
+  - source: alloy/config.alloy.tmpl
+    dest: alloy/config.alloy
     ephemeral: false
 
   - source: prometheus/HA_Bearer.txt.tmpl
@@ -142,10 +159,17 @@ templates:
 ### Execution Lifecycle:
 1. **Hydrate:** Prior to running OpenTofu, `nevctl` reads the committed `*.tmpl` files, looks up required credentials in the system keyring, and writes active files with `0644` permissions so local services and containers can read them.
    * If any secret required by a template is missing from the keyring, `nevctl` fails fast and lists all missing keys.
-2. **Execute:** `nevctl` spawns OpenTofu and forwards OS signals (`SIGINT`/`SIGTERM`) cleanly, ensuring OpenTofu can finish writing state if interrupted.
+2. **Execute:** `nevctl` runs the configured apply bootstrap before the requested apply and forwards OS signals (`SIGINT`/`SIGTERM`) to the active OpenTofu process.
 3. **Clean:** 
    * **Ephemeral files** (like `terraform.tfvars`) are wiped immediately from disk upon exit in a deferred handler—even if OpenTofu fails or is interrupted.
    * **Persistent files** (like `telegraf.conf` or bearer tokens mounted by Docker containers) remain on disk so running containers continue functioning across restarts.
+
+### Home Assistant Bearer Tokens
+
+The Home Assistant bearer tokens are injected via keyring-backed templates rather than mounted secret files:
+
+- **Alloy**: The committed template `alloy/config.alloy.tmpl` renders `alloy/config.alloy`, which sets `bearer_token` from the `alloy_ha_bearer` keyring secret.
+- **Prometheus**: Still renders the bearer token to `prometheus/HA_Bearer.txt` from the `prometheus_ha_bearer` keyring secret (pending migration to an environment variable).
 
 ### Manual Render & Clean Commands
 

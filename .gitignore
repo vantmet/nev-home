@@ -38,13 +38,14 @@ telegraf/*
 prometheus/*Bearer*
 prometheus/*secret*
 !prometheus/*.tmpl
-alloy/*Bearer*
-alloy/*secret*
+alloy/*
 !alloy/*.tmpl
-HA_Bearer.txt
 
 # nevctl compiled binary in root
 /nevctl
+
+# Rendered Radarr API key
+radarr/api_key.txt
 
 # Agent files
 .agents/
