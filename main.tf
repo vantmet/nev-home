@@ -52,6 +52,7 @@ provider "routeros" {
   insecure = true                        # env ROS_INSECURE or MIKROTIK_INSECURE
 }
 
-
-
+module "arr" {
+  source = "./modules/arr"
+}
 
