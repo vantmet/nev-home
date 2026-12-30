@@ -4,6 +4,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 
 	"nevctl/src/config"
@@ -113,6 +114,37 @@ env_val = {{ env "TEST_ENV" }}
 	}
 	if _, err := os.Stat(destFile); !os.IsNotExist(err) {
 		t.Fatalf("expected file to be deleted, stat err: %v", err)
+	}
+}
+
+func TestRadarrAPIKeyTemplateOmitsTrailingNewline(t *testing.T) {
+	_, currentFile, _, ok := runtime.Caller(0)
+	if !ok {
+		t.Fatal("could not locate test source file")
+	}
+	repoRoot := filepath.Clean(filepath.Join(filepath.Dir(currentFile), "../../../.."))
+	sourceFile := filepath.Join(repoRoot, "radarr", "radarr_api_key.txt.tmpl")
+	destFile := filepath.Join(t.TempDir(), "api_key.txt")
+
+	kr := newMockKeyring()
+	_ = kr.Set("nev-home", "radarr_api_key", "test-api-key")
+
+	cfg := &config.Config{
+		Service: "nev-home",
+		Templates: []config.TemplateMapping{
+			{Source: sourceFile, Dest: destFile},
+		},
+	}
+	if err := NewEngine(cfg, kr).RenderAll(); err != nil {
+		t.Fatalf("unexpected error rendering Radarr API key: %v", err)
+	}
+
+	got, err := os.ReadFile(destFile)
+	if err != nil {
+		t.Fatalf("reading rendered API key: %v", err)
+	}
+	if string(got) != "test-api-key" {
+		t.Fatalf("expected API key without trailing whitespace, got %q", string(got))
 	}
 }
 

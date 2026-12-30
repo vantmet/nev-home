@@ -9,3 +9,8 @@
 ## Nevctl
 
 - [ ] Update `nevctl` to ensure it's the latest version when it runs
+
+## Media stack
+
+- [ ] Configure Radarr indexers and a download client once those services are selected and available.
+- [ ] Migrate Jellyfin's application settings to declarative Tofu management, matching Radarr.

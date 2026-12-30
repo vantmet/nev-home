@@ -4,6 +4,10 @@ terraform {
       source  = "kreuzwerker/docker"
       version = "4.5.0"
     }
+    radarr = {
+      source  = "devopsarr/radarr"
+      version = "2.6.0"
+    }
   }
 }
 
@@ -21,6 +25,9 @@ locals {
 
 resource "docker_network" "media_net" {
   name = "media_network"
+  ipam_options = {
+    driver = "host-local"
+  }
 }
 
 resource "docker_image" "jellyfin" {
@@ -62,5 +69,10 @@ resource "docker_container" "jellyfin" {
   devices {
     host_path      = "/dev/dri"
     container_path = "/dev/dri"
+  }
+
+  # Podman exposes /dev/dri but does not report it through the Docker API.
+  lifecycle {
+    ignore_changes = [devices]
   }
 }

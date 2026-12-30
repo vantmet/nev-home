@@ -24,9 +24,10 @@ type TemplateMapping struct {
 
 // Config represents the nevctl configuration.
 type Config struct {
-	Service    string            `yaml:"service"`
-	TofuBinary string            `yaml:"tofu_binary"`
-	Templates  []TemplateMapping `yaml:"templates"`
+	Service               string            `yaml:"service"`
+	TofuBinary            string            `yaml:"tofu_binary"`
+	ApplyBootstrapTargets []string          `yaml:"apply_bootstrap_targets"`
+	Templates             []TemplateMapping `yaml:"templates"`
 
 	// RootDir is the directory containing the loaded nevctl.yaml file.
 	RootDir string `yaml:"-"`

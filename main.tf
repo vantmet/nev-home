@@ -3,6 +3,10 @@ terraform {
     routeros = {
       source = "terraform-routeros/routeros"
     }
+    radarr = {
+      source  = "devopsarr/radarr"
+      version = "2.6.0"
+    }
   }
 }
 
@@ -45,6 +49,17 @@ variable "tfuserpass" {
   sensitive   = true
 }
 
+variable "radarr_api_key" {
+  type        = string
+  description = "API key for Radarr"
+  sensitive   = true
+}
+
+provider "radarr" {
+  url     = "http://localhost:7878"
+  api_key = var.radarr_api_key
+}
+
 provider "routeros" {
   hosturl  = "https://nev-core-01.local" # env ROS_HOSTURL or MIKROTIK_HOusername    
   username = "tfuser"                    # env ROS_USERNAME or MIKROTIK_USER
@@ -53,6 +68,20 @@ provider "routeros" {
 }
 
 module "arr" {
-  source = "./modules/arr"
+  source         = "./modules/arr"
+  radarr_api_key = var.radarr_api_key
+  providers = {
+    radarr = radarr
+  }
+}
+
+import {
+  to = module.arr.radarr_media_management.settings
+  id = ""
+}
+
+import {
+  to = module.arr.radarr_quality_profile.ultra_hd
+  id = module.arr.ultra_hd_profile_id
 }
 

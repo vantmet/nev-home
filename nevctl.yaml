@@ -1,10 +1,18 @@
 service: nev-home
 tofu_binary: tofu
 
+apply_bootstrap_targets:
+  - module.arr.docker_container.radarr
+
 templates:
   - source: terraform.tfvars.tmpl
     dest: terraform.tfvars
     ephemeral: true
+
+  - source: radarr/radarr_api_key.txt.tmpl
+    dest: radarr/api_key.txt
+    ephemeral: false
+    mode: "0600"
 
   - source: telegraf/telegraf.conf.tmpl
     dest: telegraf/telegraf.conf

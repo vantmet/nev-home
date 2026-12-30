@@ -44,6 +44,9 @@ alloy/*
 # nevctl compiled binary in root
 /nevctl
 
+# Rendered Radarr API key
+radarr/api_key.txt
+
 # Agent files
 .agents/
 skills-lock.json
