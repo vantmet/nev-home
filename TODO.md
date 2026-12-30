@@ -12,5 +12,6 @@
 
 ## Media stack
 
+- [ ] Resolve Radarr's authentication warning and define a reusable authentication policy for future *arr apps.
 - [ ] Configure Radarr indexers and a download client once those services are selected and available.
 - [ ] Migrate Jellyfin's application settings to declarative Tofu management, matching Radarr.
