@@ -60,7 +60,7 @@ import {
 }
 import {
   to = module.mikrotik.routeros_ipv6_pool.BRSKPool
-  id = "*1"
+  id = "*3"
 }
 import {
   to = module.mikrotik.routeros_ipv6_address.lanv6
