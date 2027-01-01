@@ -59,6 +59,9 @@ Run `nevctl secret set` for each required secret. If you omit the value argument
 # Radarr API key
 openssl rand -hex 32 | ./nevctl secret set radarr_api_key
 
+# Radarr Forms login password
+./nevctl secret set radarr_auth_password
+
 # Home Assistant bearer tokens (for Alloy and Prometheus)
 ./nevctl secret set alloy_ha_bearer
 ./nevctl secret set prometheus_ha_bearer
@@ -121,6 +124,8 @@ To execute any other OpenTofu command with hydrated secrets:
 Radarr runs in the [`modules/arr`](modules/arr) module and shares the `media_network` Docker network with Jellyfin. It mounts `/mnt/storage/data` at `/data`, with `/data/media/movies` as its movie root folder. The shared mount keeps downloads and movie files on one filesystem for hardlink imports.
 
 The `radarr_api_key` keyring secret is used both by the Radarr provider and by the container's initial configuration. `nevctl` renders it to the ignored `radarr/api_key.txt` file with mode `0600`; the file is mounted read-only into Radarr.
+
+Radarr's Forms login is managed declaratively with the existing username `nevynxxx` and the `radarr_auth_password` keyring secret. The password is also stored in local OpenTofu state; marking it sensitive redacts CLI output but does not encrypt state.
 
 On `./nevctl apply`, `nevctl` first applies the configured Radarr container target and waits for its health check, then runs the requested apply. Templates are rendered once and kept available through both stages. This lets a normal apply create Radarr before its API-backed settings are managed. An initial `./nevctl plan` still requires Radarr to be running.
 

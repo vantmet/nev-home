@@ -4,6 +4,12 @@ variable "radarr_api_key" {
   sensitive   = true
 }
 
+variable "radarr_auth_password" {
+  type        = string
+  description = "Password for Radarr's Forms login"
+  sensitive   = true
+}
+
 resource "docker_image" "radarr" {
   name         = "lscr.io/linuxserver/radarr:latest"
   keep_locally = true
@@ -60,6 +66,50 @@ resource "docker_container" "radarr" {
     host_path      = local.storage_root
     container_path = "/data"
   }
+}
+
+data "radarr_host" "current" {
+  depends_on = [docker_container.radarr]
+}
+
+resource "radarr_host" "settings" {
+  application_url  = data.radarr_host.current.application_url
+  bind_address     = data.radarr_host.current.bind_address
+  instance_name    = data.radarr_host.current.instance_name
+  launch_browser   = data.radarr_host.current.launch_browser
+  port             = data.radarr_host.current.port
+  url_base         = data.radarr_host.current.url_base
+  allowed_hosts    = data.radarr_host.current.allowed_hosts
+  trusted_networks = data.radarr_host.current.trusted_networks
+
+  authentication = {
+    method                   = "forms"
+    username                 = "nevynxxx"
+    password                 = var.radarr_auth_password
+    required                 = "enabled"
+    oidc_authority           = data.radarr_host.current.authentication.oidc_authority
+    oidc_client_id           = data.radarr_host.current.authentication.oidc_client_id
+    oidc_client_secret       = data.radarr_host.current.authentication.oidc_client_secret
+    oidc_scopes              = data.radarr_host.current.authentication.oidc_scopes
+    oidc_user_identifier     = data.radarr_host.current.authentication.oidc_user_identifier
+    trust_cgnat_ip_addresses = data.radarr_host.current.authentication.trust_cgnat_ip_addresses
+  }
+
+  backup = data.radarr_host.current.backup
+
+  # The provider writes console_log_level from log_level.
+  logging = {
+    analytics_enabled = data.radarr_host.current.logging.analytics_enabled
+    console_log_level = data.radarr_host.current.logging.log_level
+    log_level         = data.radarr_host.current.logging.log_level
+    log_size_limit    = data.radarr_host.current.logging.log_size_limit
+  }
+
+  proxy  = data.radarr_host.current.proxy
+  ssl    = data.radarr_host.current.ssl
+  update = data.radarr_host.current.update
+
+  depends_on = [docker_container.radarr]
 }
 
 data "radarr_media_management" "current" {

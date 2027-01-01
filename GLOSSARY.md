@@ -1,0 +1,21 @@
+# Home Media Services
+
+This context covers the media applications managed in the home infrastructure.
+
+## Language
+
+**Authentication method**:
+How a person proves their identity when accessing an application's management interface. This is separate from whether authentication is required for a request.
+_Avoid_: Authentication requirement
+
+**Forms login**:
+The built-in username-and-password sign-in page for an application's management interface.
+_Avoid_: API key authentication
+
+**Authentication requirement**:
+The policy that determines which requests to an application must authenticate.
+_Avoid_: Authentication method
+
+**API key**:
+A credential used by software integrations to access an application's API; it is distinct from a person's interactive login.
+_Avoid_: Login password

@@ -55,6 +55,12 @@ variable "radarr_api_key" {
   sensitive   = true
 }
 
+variable "radarr_auth_password" {
+  type        = string
+  description = "Password for Radarr's Forms login"
+  sensitive   = true
+}
+
 provider "radarr" {
   url     = "http://localhost:7878"
   api_key = var.radarr_api_key
@@ -68,8 +74,9 @@ provider "routeros" {
 }
 
 module "arr" {
-  source         = "./modules/arr"
-  radarr_api_key = var.radarr_api_key
+  source               = "./modules/arr"
+  radarr_api_key       = var.radarr_api_key
+  radarr_auth_password = var.radarr_auth_password
   providers = {
     radarr = radarr
   }
