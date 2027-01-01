@@ -59,6 +59,9 @@ Run `nevctl secret set` for each required secret. If you omit the value argument
 # Radarr API key
 openssl rand -hex 32 | ./nevctl secret set radarr_api_key
 
+# Radarr Forms login password
+./nevctl secret set radarr_auth_password
+
 # Home Assistant bearer tokens (for Alloy and Prometheus)
 ./nevctl secret set alloy_ha_bearer
 ./nevctl secret set prometheus_ha_bearer
@@ -122,6 +125,8 @@ Radarr runs in the [`modules/arr`](modules/arr) module and shares the `media_net
 
 The `radarr_api_key` keyring secret is used both by the Radarr provider and by the container's initial configuration. `nevctl` renders it to the ignored `radarr/api_key.txt` file with mode `0600`; the file is mounted read-only into Radarr.
 
+Radarr's Forms login is managed declaratively with the existing username `nevynxxx` and the `radarr_auth_password` keyring secret. The password is also stored in local OpenTofu state; marking it sensitive redacts CLI output but does not encrypt state.
+
 On `./nevctl apply`, `nevctl` first applies the configured Radarr container target and waits for its health check, then runs the requested apply. Templates are rendered once and kept available through both stages. This lets a normal apply create Radarr before its API-backed settings are managed. An initial `./nevctl plan` still requires Radarr to be running.
 
 The normal apply adopts Radarr's built-in `Ultra-HD` quality profile and current media-management settings, enables hardlink imports, and registers `/data/media/movies`. Import the existing movie library through Radarr; individual movie records are intentionally not managed in Tofu.
@@ -157,7 +162,7 @@ templates:
 ```
 
 ### Execution Lifecycle:
-1. **Hydrate:** Prior to running OpenTofu, `nevctl` reads the committed `*.tmpl` files, looks up required credentials in the system keyring, and writes active files with `0644` permissions so local services and containers can read them.
+1. **Hydrate:** Prior to running OpenTofu, `nevctl` reads the committed `*.tmpl` files, looks up required credentials in the system keyring, and writes active files with `0644` permissions by default. A template mapping can override the mode; for example, the Radarr API key is written with `0600` permissions.
    * If any secret required by a template is missing from the keyring, `nevctl` fails fast and lists all missing keys.
 2. **Execute:** `nevctl` runs the configured apply bootstrap before the requested apply and forwards OS signals (`SIGINT`/`SIGTERM`) to the active OpenTofu process.
 3. **Clean:** 
