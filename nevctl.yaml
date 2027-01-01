@@ -14,6 +14,11 @@ templates:
     ephemeral: false
     mode: "0600"
 
+  - source: wud/admin_password.txt.tmpl
+    dest: wud/admin_password.txt
+    ephemeral: false
+    mode: "0600"
+
   - source: telegraf/telegraf.conf.tmpl
     dest: telegraf/telegraf.conf
     ephemeral: false

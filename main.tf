@@ -43,6 +43,10 @@ module "graphana" {
   source = "./modules/graphana"
 }
 
+module "wud" {
+  source = "./modules/wud"
+}
+
 variable "tfuserpass" {
   type        = string
   description = "Password for the device"
