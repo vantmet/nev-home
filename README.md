@@ -62,9 +62,8 @@ openssl rand -hex 32 | ./nevctl secret set radarr_api_key
 # Radarr Forms login password
 ./nevctl secret set radarr_auth_password
 
-# Home Assistant bearer tokens (for Alloy and Prometheus)
-./nevctl secret set alloy_ha_bearer
-./nevctl secret set prometheus_ha_bearer
+# Home Assistant metrics token (shared by Alloy and Prometheus)
+./nevctl secret set homeassistant_metrics_bearer
 ```
 
 To view all configured secrets in the keyring for this service:
@@ -156,6 +155,10 @@ templates:
     dest: alloy/config.alloy
     ephemeral: false
 
+  - source: alloy/HA_Bearer.txt.tmpl
+    dest: alloy/HA_Bearer.txt
+    ephemeral: false
+
   - source: prometheus/HA_Bearer.txt.tmpl
     dest: prometheus/HA_Bearer.txt
     ephemeral: false
@@ -169,12 +172,16 @@ templates:
    * **Ephemeral files** (like `terraform.tfvars`) are wiped immediately from disk upon exit in a deferred handler—even if OpenTofu fails or is interrupted.
    * **Persistent files** (like `telegraf.conf` or bearer tokens mounted by Docker containers) remain on disk so running containers continue functioning across restarts.
 
-### Home Assistant Bearer Tokens
+### Home Assistant Metrics Token
 
-The Home Assistant bearer tokens are injected via keyring-backed templates rather than mounted secret files:
+Both monitoring clients use the `homeassistant_metrics_bearer` keyring secret. `nevctl` renders a consumer-specific token file under each client's existing configuration directory:
 
-- **Alloy**: The committed template `alloy/config.alloy.tmpl` renders `alloy/config.alloy`, which sets `bearer_token` from the `alloy_ha_bearer` keyring secret.
-- **Prometheus**: Still renders the bearer token to `prometheus/HA_Bearer.txt` from the `prometheus_ha_bearer` keyring secret (pending migration to an environment variable).
+- **Alloy**: `alloy/config.alloy.tmpl` points `bearer_token_file` at `/etc/alloy/HA_Bearer.txt`; the token file is rendered from `alloy/HA_Bearer.txt.tmpl`.
+- **Prometheus**: `prometheus/prometheus.yml` uses `credentials_file` at `/etc/prometheus/HA_Bearer.txt`; the token file is rendered from `prometheus/HA_Bearer.txt.tmpl`.
+
+The files remain beneath the owner-only home directory and are mounted only into their intended containers through existing config mounts. Alloy's config mount is read-only. Prometheus's config mount remains read-write, but its `nobody` process can only read the host-owned token file. This avoids putting the token in container environment variables or OpenTofu state, and avoids adding Docker mounts that would replace Prometheus and risk its metrics volume.
+
+Home Assistant currently serves this endpoint over HTTP, so the bearer token is unencrypted in transit on the local network. HTTPS with an ACME-issued certificate is a follow-up; see `TODO.md`.
 
 ### Manual Render & Clean Commands
 

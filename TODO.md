@@ -1,10 +1,10 @@
 # TODO
 
-## HA Bearer token templates
+## Home Assistant metrics token
 
-- [x] Replace the Alloy HA bearer token handling (rendered from the `alloy_ha_bearer` keyring secret via `alloy/config.alloy.tmpl` -> `alloy/config.alloy`); no container env var needed.
-
-- [ ] Replace the Prometheus HA bearer token handling similarly (`prometheus/HA_Bearer.txt.tmpl` -> environment variable).
+- [x] Use one `homeassistant_metrics_bearer` keyring secret for Alloy and Prometheus, rendered into consumer-specific files; Alloy uses `bearer_token_file` and Prometheus uses `credentials_file`, with no token in container environment or OpenTofu state.
+- [x] Deploy and verify both Home Assistant scrapes, then delete the legacy `prometheus_ha_bearer` and `alloy_ha_bearer` keyring entries.
+- [ ] Serve Home Assistant metrics over HTTPS with an ACME-issued certificate, then switch Alloy and Prometheus off plaintext HTTP.
 
 ## Nevctl
 

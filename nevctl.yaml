@@ -27,6 +27,10 @@ templates:
     dest: alloy/config.alloy
     ephemeral: false
 
+  - source: alloy/HA_Bearer.txt.tmpl
+    dest: alloy/HA_Bearer.txt
+    ephemeral: false
+
   - source: prometheus/HA_Bearer.txt.tmpl
     dest: prometheus/HA_Bearer.txt
     ephemeral: false

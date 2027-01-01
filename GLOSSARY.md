@@ -20,5 +20,9 @@ _Avoid_: Authentication method
 A credential used by software integrations to access an application's API; it is distinct from a person's interactive login.
 _Avoid_: Login password
 
+**Home Assistant metrics token**:
+A credential that authorizes monitoring clients to read metrics exposed by Home Assistant.
+_Avoid_: HA bearer token
+
 **Stack service**:
 A media or observability application operated as part of the home infrastructure, rather than a separate workload on the same host.
