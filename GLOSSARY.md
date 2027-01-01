@@ -1,6 +1,6 @@
-# Home Media Services
+# Home Infrastructure Services
 
-This context covers the media applications managed in the home infrastructure.
+This context covers the media and observability applications managed as part of the home infrastructure.
 
 ## Language
 
@@ -19,3 +19,6 @@ _Avoid_: Authentication method
 **API key**:
 A credential used by software integrations to access an application's API; it is distinct from a person's interactive login.
 _Avoid_: Login password
+
+**Stack service**:
+A media or observability application operated as part of the home infrastructure, rather than a separate workload on the same host.

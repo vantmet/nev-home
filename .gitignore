@@ -47,6 +47,9 @@ alloy/*
 # Rendered Radarr API key
 radarr/api_key.txt
 
+# Rendered WUD admin password
+wud/admin_password.txt
+
 # Agent files
 .agents/
 skills-lock.json

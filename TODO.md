@@ -18,4 +18,4 @@
 
 ## Docker
 
-- [ ] Add watchtower to the stack
+- [x] Add WUD to the stack for automatic updates.
