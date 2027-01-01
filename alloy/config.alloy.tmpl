@@ -80,9 +80,9 @@ prometheus.scrape "metrics_integrations_integrations_hass" {
 	forward_to   = [prometheus.remote_write.metrics_service.receiver]
 	job_name     = "integrations/hass"
 	metrics_path = "/api/prometheus"
-	scheme       = "https"
+	scheme       = "http"
 
-	bearer_token = {{ secret "alloy_ha_bearer" | quote }}
+	bearer_token_file = "/etc/alloy/HA_Bearer.txt"
 }
 
 prometheus.relabel "filter_metrics" {
