@@ -162,7 +162,7 @@ templates:
 ```
 
 ### Execution Lifecycle:
-1. **Hydrate:** Prior to running OpenTofu, `nevctl` reads the committed `*.tmpl` files, looks up required credentials in the system keyring, and writes active files with `0644` permissions so local services and containers can read them.
+1. **Hydrate:** Prior to running OpenTofu, `nevctl` reads the committed `*.tmpl` files, looks up required credentials in the system keyring, and writes active files with `0644` permissions by default. A template mapping can override the mode; for example, the Radarr API key is written with `0600` permissions.
    * If any secret required by a template is missing from the keyring, `nevctl` fails fast and lists all missing keys.
 2. **Execute:** `nevctl` runs the configured apply bootstrap before the requested apply and forwards OS signals (`SIGINT`/`SIGTERM`) to the active OpenTofu process.
 3. **Clean:** 
