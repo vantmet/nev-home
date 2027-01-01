@@ -16,6 +16,7 @@
 - [ ] Define a reusable authentication policy for future *arr apps.
 - [ ] Configure Radarr indexers and a download client once those services are selected and available.
 - [ ] Migrate Jellyfin's application settings to declarative Tofu management, matching Radarr.
+- [ ] Investigate collecting media-stack metrics for Grafana once the stack is in place.
 
 ## Docker
 

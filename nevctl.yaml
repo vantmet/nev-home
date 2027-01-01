@@ -23,6 +23,16 @@ templates:
     dest: telegraf/telegraf.conf
     ephemeral: false
 
+  - source: grafana/provisioning/datasources/datasources.yaml.tmpl
+    dest: grafana/provisioning/datasources/datasources.yaml
+    ephemeral: false
+    mode: "0644"
+
+  - source: grafana/admin_password.txt.tmpl
+    dest: grafana/admin_password.txt
+    ephemeral: false
+    mode: "0644"
+
   - source: alloy/config.alloy.tmpl
     dest: alloy/config.alloy
     ephemeral: false

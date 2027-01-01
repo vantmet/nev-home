@@ -3,7 +3,7 @@
 This repository uses OpenTofu to manage a local MikroTik RouterOS router and Docker-based observability/media services.
 
 - Run OpenTofu through `./nevctl`, not directly, so `nevctl.yaml` can hydrate keyring-backed templates and clean ephemeral secrets.
-- The root configuration composes `modules/mikrotik`, `modules/graphana`, and `modules/arr`.
+- The root configuration composes `modules/mikrotik`, `modules/grafana`, and `modules/arr`.
 - `main.tf` owns the RouterOS provider and passes router credentials and SNMP values into the MikroTik module.
 - `imports.tf` contains existing RouterOS resource import addresses. When changing an imported resource, preserve its Terraform address and import ID unless the migration is intentional.
 - `terraform.tfvars.tmpl` is the only source for local secrets; `terraform.tfvars` is generated and ephemeral.
@@ -97,13 +97,13 @@ Manage secrets with:
 ./nevctl secret delete <key>
 ```
 
-Edit template sources under `*.tmpl`, not rendered files such as `terraform.tfvars`, `telegraf/telegraf.conf`, `alloy/config.alloy`, or `prometheus/HA_Bearer.txt`. The `.gitignore` is also configured to exclude active rendered configuration and state files.
+Edit template sources under `*.tmpl`, not rendered files such as `terraform.tfvars`, `telegraf/telegraf.conf`, `alloy/config.alloy`, `prometheus/HA_Bearer.txt`, or Grafana provisioning and secret files. The `.gitignore` is also configured to exclude active rendered configuration and state files.
 
 # Module Conventions
 
 - RouterOS resources use the `terraform-routeros/routeros` provider and RouterOS-specific data types. Module variables that contain credentials must remain marked `sensitive`.
 - Network resources are split by concern: `bridge.tf`, `vlan.tf`, `ip-addresses.tf`, `dhcp-server.tf`, `certificates.tf`, and `snmp.tf`.
-- Docker services in `modules/graphana` share the `tig` Docker network; Telegraf writes to InfluxDB, Alloy forwards logs and metrics to Loki/Prometheus, and Grafana queries those data sources.
+- Docker services in `modules/grafana` share the `tig` Docker network; Telegraf writes to InfluxDB, Alloy forwards logs and metrics to Loki/Prometheus, and Grafana queries those data sources.
 - Docker containers and volumes use explicit `networks_advanced`, `ports`, and `volumes` blocks; preserve existing names and mounted paths unless a migration updates all references.
 - Static DHCP leases and bridge ports use `for_each` maps keyed by device or interface name. Update matching entries in `imports.tf` when a keyed resource is renamed or added.
 - For new configuration templates, add a mapping to `nevctl.yaml` and mark `ephemeral: true` only for secrets that must be removed after an OpenTofu invocation.
