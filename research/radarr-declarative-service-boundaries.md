@@ -20,10 +20,12 @@ Context: [Finalize declarative service configuration boundaries](https://github.
 4. Perform qBittorrent's first Web UI credential bootstrap manually. Source the long-lived credentials and Proton WireGuard key from the keyring through `nevctl` templates; do not commit generated files.
 5. Treat local OpenTofu state as sensitive because provider-managed API keys and passwords may be retained there even when fields are marked sensitive.
 
-## Decisions still needed for issue #27
+## Resolved configuration boundary
 
-- Whether to pin qBittorrent to 5.3.0 for provider-managed preferences/categories, or keep the newer stable application and manage those settings manually until provider compatibility catches up.
-- Whether the existing local plain-text state is an acceptable place for sensitive provider-managed values, or whether credential-bearing relationships should remain manual.
-- Whether local Web UI access should be host-only or available to the home LAN. In either case, Radarr must reach qBittorrent through Gluetun internally, and the Web UI port must be published on Gluetun rather than on the qBittorrent container.
+- Keep qBittorrent on the current stable application version rather than pinning it to 5.3.0 solely to match the available settings provider. Manage its container, network placement, and `/data` mount with OpenTofu; configure qBittorrent's own preferences and categories manually until a provider supports the selected application version.
+- Manage Prowlarr's Internet Archive indexer, manual-only sync profile, and Full Sync Radarr app connection with the Prowlarr provider. Manage Radarr's qBittorrent download-client entry with the existing Radarr provider. Do not configure a Prowlarr download client.
+- Use `nevctl` and keyring-backed templates for credentials. Accept that sensitive provider-managed API keys and passwords can remain in local plain-text OpenTofu state; keep state out of Git and treat it as sensitive data.
+- Restrict qBittorrent Web UI host access to loopback and publish the port through Gluetun. Radarr continues to reach qBittorrent internally through the shared Docker network arrangement.
+- Perform the initial qBittorrent Web UI credential bootstrap manually with the LinuxServer image. No services, accounts, credentials, or infrastructure were changed.
 
 No services, accounts, credentials, or infrastructure were changed.
