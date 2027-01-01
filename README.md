@@ -202,12 +202,12 @@ You can manually manage rendered files at any time:
 
 ## Grafana Stack
 
-The Grafana-based observability stack deployed by the [`modules/graphana`](modules/graphana) Terraform module runs as Docker containers on the `tig` bridge network. The diagram below shows the deployed components and how they connect to each other:
+The Grafana-based observability stack deployed by the [`modules/grafana`](modules/grafana) Terraform module runs as Docker containers on the `tig` bridge network. The diagram below shows the deployed components and how they connect to each other:
 
 ```mermaid
 flowchart LR
     subgraph stack["Observability stack"]
-        grafana["Grafana<br/>graphana-main"]
+        grafana["Grafana<br/>grafana"]
         prometheus["Prometheus<br/>prometheus"]
         loki["Loki<br/>loki"]
         alloy["Alloy<br/>alloy"]
@@ -237,13 +237,15 @@ flowchart LR
 
 **Deployed components:**
 
-- **Grafana** (`graphana-main`, host port `3000`) — the UI layer; queries the Prometheus, Loki, and InfluxDB datasources.
+- **Grafana** (`grafana`, host port `3000`) — the UI layer; queries the Prometheus, Loki, and InfluxDB datasources.
 - **Prometheus** (`prometheus`, host port `9090`) — scrapes Loki and Home Assistant, and receives metrics from Alloy via remote write.
 - **Loki** (`loki`, host port `3100`) — receives log entries pushed by Alloy.
 - **Alloy** (`alloy`, ports `12345`/`12346`/`12347`) — discovers Docker containers, collects logs for Loki and scrapes metrics for Prometheus.
 - **Telegraf** (`telegraf`, host port `8125`) — SNMP collector that writes to InfluxDB.
 - **InfluxDB** (`influxdb`, host port `8086`) — time-series database receiving from Telegraf.
 - **rsyslog** (`rsyslog`, host port `10514`) — syslog receiver forwarding to Alloy.
+
+Grafana keeps its instance state in the `grafana_config` volume mounted at `/var/lib/grafana`. Its Prometheus, Loki, and InfluxDB data sources are provisioned from `grafana/provisioning/datasources/datasources.yaml.tmpl`; `graf_admin` and `influxdb_token` are rendered from the `nevctl` keyring into ignored files.
 
 ---
 

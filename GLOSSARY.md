@@ -20,6 +20,10 @@ _Avoid_: Authentication method
 A credential used by software integrations to access an application's API; it is distinct from a person's interactive login.
 _Avoid_: Login password
 
+**Grafana instance state**:
+The persistent application data managed by Grafana, including accounts, data sources, dashboards, alerting rules, and annotations.
+_Avoid_: Grafana config
+
 **Home Assistant metrics token**:
 A credential that authorizes monitoring clients to read metrics exposed by Home Assistant.
 _Avoid_: HA bearer token

@@ -16,7 +16,7 @@ resource "docker_container" "wud" {
     "WUD_AUTH_ADMIN_USER=admin",
     "WUD_AUTH_ADMIN_PASSWORD__FILE=/run/secrets/wud_admin_password",
     "WUD_WATCHER_LOCAL_SOCKET=/run/user/1000/podman/podman.sock",
-    "WUD_WATCHER_LOCAL_INCLUDE=^(graphana-main|influxdb|prometheus|telegraf|loki|alloy|rsyslog|radarr|jellyfin)$",
+    "WUD_WATCHER_LOCAL_INCLUDE=^(grafana|influxdb|prometheus|telegraf|loki|alloy|rsyslog|radarr|jellyfin)$",
     "WUD_WATCHER_LOCAL_WATCHBYDEFAULT=false",
     "WUD_WATCHER_LOCAL_WATCHALL=false",
     "WUD_WATCHER_LOCAL_WATCHATSTART=true",

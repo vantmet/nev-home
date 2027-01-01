@@ -50,6 +50,10 @@ radarr/api_key.txt
 # Rendered WUD admin password
 wud/admin_password.txt
 
+# Rendered Grafana secrets and provisioning
+grafana/admin_password.txt
+grafana/provisioning/datasources/datasources.yaml
+
 # Agent files
 .agents/
 skills-lock.json

@@ -39,8 +39,13 @@ module "mikrotik" {
   snmp_encryption_password     = var.snmp_encryption_password
 }
 
-module "graphana" {
-  source = "./modules/graphana"
+module "grafana" {
+  source = "./modules/grafana"
+}
+
+moved {
+  from = module.graphana
+  to   = module.grafana
 }
 
 module "wud" {
