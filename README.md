@@ -118,9 +118,41 @@ To execute any other OpenTofu command with hydrated secrets:
 
 ---
 
-## Radarr Configuration
+## Arr Module
 
-Radarr runs in the [`modules/arr`](modules/arr) module and shares the `media_network` Docker network with Jellyfin. It mounts `/mnt/storage/data` at `/data`, with `/data/media/movies` as its movie root folder. The shared mount keeps downloads and movie files on one filesystem for hardlink imports.
+The [`modules/arr`](modules/arr) Terraform module owns the local media stack. It creates the shared `media_network` Docker network and deploys services that use `/mnt/storage/data` for media, with `/opt/media-configs` for persistent application configuration.
+
+```mermaid
+flowchart LR
+    subgraph arr["Arr media stack"]
+        radarr["Radarr<br/>radarr"]
+        jellyfin["Jellyfin<br/>jellyfin"]
+    end
+
+    hostStorage["/mnt/storage/data"]
+    hostConfig["/opt/media-configs"]
+
+    radarr <-->|"media_network"| jellyfin
+    hostStorage -->|"mount: /data"| radarr
+    hostStorage -->|"mount: /data/media"| jellyfin
+    hostConfig -->|"Radarr: /config"| radarr
+    hostConfig -->|"Jellyfin: /config"| jellyfin
+```
+
+**Deployed components:**
+
+| Container | Host port | Shared storage | Role |
+| --- | --- | --- | --- |
+| Radarr (`radarr`) | `7878` | `/mnt/storage/data` at `/data` | Manages the movie library and exposes `/data/media/movies` as its root folder. |
+| Jellyfin (`jellyfin`) | `8096` | `/mnt/storage/data/media` at `/data/media` | Provides playback for the shared media library and uses `/dev/dri` for hardware transcoding where available. |
+
+Both containers use PUID `1000`, PGID `1000`, and timezone `Europe/London`. Radarr and Jellyfin share both the Docker network and the `/mnt/storage/data/media` library path, so downloads and resulting media remain on one filesystem and can use hardlink imports. Jellyfin does not directly depend on Radarr API state; it reads the resulting media files.
+
+When a service is added to this module, update this section and the diagram with the container name, host port, network membership, persistent config path, storage mounts, and its interaction with the existing services. Also add any container name that WUD should monitor to the `WUD_WATCHER_LOCAL_INCLUDE` regex in [`modules/wud/wud.tf`](modules/wud/wud.tf).
+
+### Radarr Configuration
+
+Radarr mounts `/mnt/storage/data` at `/data`, with `/data/media/movies` as its movie root folder. The shared mount keeps downloads and movie files on one filesystem for hardlink imports.
 
 The `radarr_api_key` keyring secret is used both by the Radarr provider and by the container's initial configuration. `nevctl` renders it to the ignored `radarr/api_key.txt` file with mode `0600`; the file is mounted read-only into Radarr.
 
